@@ -1,27 +1,54 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OS="$(uname -s)"
+OS=$(uname -s)
 RESUME_SRC="resume.tex"
 RESUME_PDF="resume.pdf"
+
+MACTEX_PATHS=(
+    "/Library/TeX/texbin/pdflatex"
+    "/usr/local/texlive/*/bin/*/pdflatex"
+)
+
+find_pdflatex() {
+    if command -v pdflatex &>/dev/null; then
+        return 0
+    fi
+    for p in "${MACTEX_PATHS[@]}"; do
+        for f in $p; do
+            if [ -x "$f" ]; then
+                export PATH="$(dirname "$f"):$PATH"
+                return 0
+            fi
+        done
+    done
+    return 1
+}
 
 if [ ! -f "$RESUME_SRC" ]; then
     echo "Error: $RESUME_SRC not found in the current directory." >&2
     exit 1
 fi
 
-install_pdflatex() {
-    echo "pdflatex not found. Attempting to install..."
-
+if ! find_pdflatex; then
+    echo "pdflatex is not installed."
     case "$OS" in
         Darwin)
-            if ! command -v brew &>/dev/null; then
-                echo "Error: Homebrew not found. Install it from https://brew.sh first." >&2
+            echo "Install MacTeX (~2GB) with:  brew install --cask mactex-no-gui"
+            echo "Or install it manually from: https://tug.org/mactex/"
+            echo ""
+            if command -v brew &>/dev/null; then
+                read -p "Install via Homebrew now? (y/N) " -r
+                if [[ $REPLY =~ ^[Yy]$ ]]; then
+                    echo "Installing MacTeX (no GUI) via Homebrew..."
+                    brew install --cask mactex-no-gui
+                    export PATH="/Library/TeX/texbin:$PATH"
+                else
+                    exit 1
+                fi
+            else
                 exit 1
             fi
-            echo "Installing MacTeX (no GUI) via Homebrew..."
-            brew install --cask mactex-no-gui
-            export PATH="/Library/TeX/texbin:$PATH"
             ;;
         Linux)
             if [ -f /etc/os-release ]; then
@@ -32,22 +59,26 @@ install_pdflatex() {
             fi
             case "${ID:-}" in
                 debian|ubuntu|pop|mint|elementary|kali)
-                    echo "Installing texlive-latex-base via apt..."
-                    sudo apt update && sudo apt install -y texlive-latex-base
+                    INSTALL_CMD="sudo apt install -y texlive-latex-base"
                     ;;
                 fedora|rhel|centos)
-                    echo "Installing texlive via dnf..."
-                    sudo dnf install -y texlive-latex
+                    INSTALL_CMD="sudo dnf install -y texlive-latex"
                     ;;
                 arch|manjaro|endeavouros)
-                    echo "Installing texlive-core via pacman..."
-                    sudo pacman -S --noconfirm texlive-core
+                    INSTALL_CMD="sudo pacman -S --noconfirm texlive-core"
                     ;;
                 *)
-                    echo "Error: Unsupported distribution: ${ID:-unknown}" >&2
+                    echo "Error: Unsupported distribution ${ID:-unknown}." >&2
                     exit 1
                     ;;
             esac
+            echo "Install with:  $INSTALL_CMD"
+            read -p "Run this command now? (y/N) " -r
+            if [[ $REPLY =~ ^[Yy]$ ]]; then
+                eval "$INSTALL_CMD"
+            else
+                exit 1
+            fi
             ;;
         *)
             echo "Error: Unsupported OS: $OS" >&2
@@ -55,15 +86,11 @@ install_pdflatex() {
             ;;
     esac
 
-    if ! command -v pdflatex &>/dev/null; then
-        echo "Error: Installation completed but pdflatex is still not found." >&2
+    if ! find_pdflatex; then
+        echo "Error: pdflatex still not available after installation." >&2
         echo "Try restarting your terminal or add it to PATH manually." >&2
         exit 1
     fi
-}
-
-if ! command -v pdflatex &>/dev/null; then
-    install_pdflatex
 fi
 
 echo "Compiling $RESUME_SRC..."

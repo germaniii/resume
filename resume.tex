@@ -1,8 +1,104 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
 \pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\newcommand{\resumesection}[1]{%
+  \vspace{0.8em}%
+  {\large\bfseries\MakeUppercase{#1}}%
+  \par\vspace{0.2em}%
+  \hrule\vspace{0.5em}%
+}
+
+\renewcommand{\labelitemi}{\textbullet}
+\setlist{nosep, leftmargin=1.5em}
 
 \begin{document}
-\thispagestyle{empty}
-\null
+
+\begin{center}
+  {\Huge \textbf{German E. Felisarta III}} \\[0.4em]
+  {\large \textbf{Software Engineer}} \\[0.4em]
+  \href{https://germaniii.com}{germaniii.com} \textbullet\ 
+  \href{mailto:germaniiifelisarta@gmail.com}{hello@germaniii.com} \textbullet\ 
+  \href{https://github.com/germaniii}{github.com/germaniii}
+\end{center}
+
+\resumesection{Professional Experience}
+
+\textbf{Software Engineer} \hfill 06/2023 -- Present
+
+\textit{Bluewind Asia Corp}
+\begin{itemize}
+  \item Developed a Retrieval-Augmented Generation (RAG) system using Python and open-source LLMs to enhance document-based Q\&A accuracy.
+  \item Built and maintained real-time web apps and microservices using Next.js, TypeScript, and Laravel, improving system responsiveness and scalability for international clients.
+  \item Collaborated with an international team to implement new features aligned with business objectives.
+\end{itemize}
+
+\textbf{Firmware Engineer} \hfill 07/2022 -- 06/2023
+
+\textit{Lexmark Research and Development Corp.}
+\begin{itemize}
+  \item Developed and optimized embedded firmware with C++, SQL, Java, and AOSP, utilizing Linux tools to improve system performance and hardware interfacing.
+  \item Followed Agile and Scrum methodologies to manage sprints and deliver iterative software improvements.
+\end{itemize}
+
+\textbf{Salesforce Developer Intern} \hfill 03/2022 -- 06/2022
+
+\textit{Accenture, Inc.}
+\begin{itemize}
+  \item Completed Salesforce Administrator and Developer training, gaining proficiency in CRM solutions and cloud-based development.
+  \item Developed and configured a Flight Booking and Assignment System using Apex, Lightning Components, and Visualforce, enhancing business process automation.
+\end{itemize}
+
+\resumesection{Relevant Projects}
+
+\textbf{germaniii.com} \hfill \textit{NextJS \textbullet\ JavaScript \textbullet\ SCSS}
+\begin{itemize}
+  \item Built a personal portfolio with Next.js and SCSS to showcase projects, skills, and technical writings.
+\end{itemize}
+
+\textbf{wiki.germaniii.com} \hfill \textit{JavaScript \textbullet\ React \textbullet\ Markdown \textbullet\ Vite}
+\begin{itemize}
+  \item Developed a static site with a blog/wiki on tech and how-tos.
+\end{itemize}
+
+\textbf{Beyond Automated Interaction (B.A.I.)} \hfill \textit{Ollama \textbullet\ React \textbullet\ Laravel \textbullet\ PHP \textbullet\ MySQL}
+\begin{itemize}
+  \item Created an AI chat app using open-source LLMs as a free ChatGPT alternative.
+\end{itemize}
+
+\textbf{Keyboard Utility / Mapper Application (K-U/MA)} \hfill \textit{React \textbullet\ JavaScript}
+\begin{itemize}
+  \item Developed a web-based tool for key remapping and keyboard diagnostics using React.
+\end{itemize}
+
+\textbf{Linux Installers \& Dotfile Management} \hfill \textit{Bash \textbullet\ Python \textbullet\ Lua}
+\begin{itemize}
+  \item Maintained and optimized dotfiles and scripts to enhance developer experience.
+\end{itemize}
+
+\textbf{Emergency Messaging Application and Device -- Thesis Project} \hfill \textit{Java \textbullet\ C++ \textbullet\ SQLite}
+\begin{itemize}
+  \item Enabled phone-to-phone communication via Arduino without Wi-Fi or Bluetooth.
+\end{itemize}
+
+\resumesection{Education}
+
+\textbf{University of San Carlos} \hfill 08/2018 -- 06/2022
+
+\textit{Bachelor of Science in Computer Engineering}
+
+\resumesection{Organizations}
+
+\textbf{University of San Carlos -- Choristers} \hfill 08/2018 -- 06/2022
+\begin{itemize}
+  \item Member (2018--2022)
+  \item Bass Section Leader (2019)
+\end{itemize}
+
 \end{document}
