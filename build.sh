@@ -4,17 +4,18 @@ set -euo pipefail
 OS=$(uname -s)
 RESUME_SRC="resume.tex"
 RESUME_PDF="resume.pdf"
+ENGINE="xelatex"
 
-MACTEX_PATHS=(
-    "/Library/TeX/texbin/pdflatex"
-    "/usr/local/texlive/*/bin/*/pdflatex"
+TEX_PATHS=(
+    "/Library/TeX/texbin/xelatex"
+    "/usr/local/texlive/*/bin/*/xelatex"
 )
 
-find_pdflatex() {
-    if command -v pdflatex &>/dev/null; then
+find_engine() {
+    if command -v "$ENGINE" &>/dev/null; then
         return 0
     fi
-    for p in "${MACTEX_PATHS[@]}"; do
+    for p in "${TEX_PATHS[@]}"; do
         for f in $p; do
             if [ -x "$f" ]; then
                 export PATH="$(dirname "$f"):$PATH"
@@ -30,8 +31,9 @@ if [ ! -f "$RESUME_SRC" ]; then
     exit 1
 fi
 
-if ! find_pdflatex; then
-    echo "pdflatex is not installed."
+if ! find_engine; then
+    echo "$ENGINE is not installed."
+
     case "$OS" in
         Darwin)
             echo "Install MacTeX (~2GB) with:  brew install --cask mactex-no-gui"
@@ -59,10 +61,10 @@ if ! find_pdflatex; then
             fi
             case "${ID:-}" in
                 debian|ubuntu|pop|mint|elementary|kali)
-                    INSTALL_CMD="sudo apt install -y texlive-latex-base"
+                    INSTALL_CMD="sudo apt install -y texlive-xetex"
                     ;;
                 fedora|rhel|centos)
-                    INSTALL_CMD="sudo dnf install -y texlive-latex"
+                    INSTALL_CMD="sudo dnf install -y texlive-xetex"
                     ;;
                 arch|manjaro|endeavouros)
                     INSTALL_CMD="sudo pacman -S --noconfirm texlive-core"
@@ -86,17 +88,31 @@ if ! find_pdflatex; then
             ;;
     esac
 
-    if ! find_pdflatex; then
-        echo "Error: pdflatex still not available after installation." >&2
+    if ! find_engine; then
+        echo "Error: $ENGINE still not available after installation." >&2
         echo "Try restarting your terminal or add it to PATH manually." >&2
         exit 1
     fi
 fi
 
-echo "Compiling $RESUME_SRC..."
-pdflatex -interaction=nonstopmode -halt-on-error "$RESUME_SRC"
-pdflatex -interaction=nonstopmode -halt-on-error "$RESUME_SRC"
+# Check if Inter font is available
+if command -v fc-list &>/dev/null; then
+    if ! fc-list | grep -qi inter; then
+        echo "Inter font not found."
+        if [ "$OS" = "Darwin" ] && command -v brew &>/dev/null; then
+            read -p "Install Inter via Homebrew? (y/N) " -r
+            if [[ $REPLY =~ ^[Yy]$ ]]; then
+                echo "Installing font-inter..."
+                brew install font-inter
+            fi
+        fi
+    fi
+fi
 
-rm -f resume.aux resume.log resume.out
+echo "Compiling $RESUME_SRC..."
+"$ENGINE" -interaction=nonstopmode -halt-on-error "$RESUME_SRC"
+"$ENGINE" -interaction=nonstopmode -halt-on-error "$RESUME_SRC"
+
+rm -f resume.aux resume.log resume.out resume.xdv
 
 echo "✔ Built $RESUME_PDF"
